@@ -1,0 +1,39 @@
+{
+  "name": "productive-overlay-extension",
+  "version": "1.0.0",
+  "description": "A Chrome/Brave browser extension that tracks browsing activity and visually flags unproductive behavior with a red line overlay.",
+  "main": "background.js",
+  "scripts": {
+    "build": "node build.js",
+    "clean": "rimraf dist/",
+    "zip": "npm run build",
+    "dev": "echo 'Extension ready for development. Load the productive-overlay folder in Chrome extensions.'",
+    "test": "echo 'No tests specified yet'",
+    "lint": "echo 'No linting configured yet'"
+  },
+  "keywords": [
+    "chrome-extension",
+    "productivity",
+    "browser-extension",
+    "overlay",
+    "tracking",
+    "focus",
+    "time-management"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/productive-overlay-extension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/productive-overlay-extension/issues"
+  },
+  "homepage": "https://github.com/yourusername/productive-overlay-extension#readme",
+  "devDependencies": {
+    "rimraf": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

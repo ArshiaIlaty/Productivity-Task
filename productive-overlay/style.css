@@ -1,0 +1,303 @@
+/* Productivity Overlay Styles */
+#productivity-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 2147483647; /* Maximum z-index */
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  display: none;
+}
+
+.overlay-line {
+  width: 100%;
+  height: 6px;
+  background: linear-gradient(90deg, #ff0000, #ff4444, #ff0000);
+  box-shadow: 0 2px 8px rgba(255, 0, 0, 0.3);
+  animation: pulse 2s infinite;
+}
+
+.overlay-message {
+  background: linear-gradient(135deg, #ff0000, #cc0000);
+  color: white;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  border-bottom: 2px solid #aa0000;
+}
+
+.warning-icon {
+  font-size: 18px;
+  margin-right: 10px;
+  animation: bounce 1s infinite;
+}
+
+.warning-text {
+  font-weight: 600;
+  font-size: 14px;
+  flex: 1;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.dismiss-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  transition: all 0.2s ease;
+  pointer-events: auto;
+}
+
+.dismiss-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+.dismiss-btn:active {
+  transform: scale(0.95);
+}
+
+/* Animations */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scaleY(1.1);
+  }
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-3px);
+  }
+  60% {
+    transform: translateY(-2px);
+  }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .overlay-message {
+    padding: 10px 15px;
+  }
+  
+  .warning-text {
+    font-size: 13px;
+  }
+  
+  .warning-icon {
+    font-size: 16px;
+    margin-right: 8px;
+  }
+  
+  .dismiss-btn {
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .overlay-message {
+    background: linear-gradient(135deg, #ff3333, #cc0000);
+    border-bottom-color: #990000;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .overlay-line {
+    background: #ff0000;
+    height: 8px;
+  }
+  
+  .overlay-message {
+    background: #ff0000;
+    border: 2px solid #ffffff;
+  }
+  
+  .warning-text {
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* Walking Human Animation */
+.walking-human {
+  position: fixed;
+  bottom: 20px;
+  left: -100px;
+  width: 60px;
+  height: 80px;
+  z-index: 2147483646;
+  pointer-events: none;
+  animation: walkAcross 300s linear forwards;
+  opacity: 0.9;
+}
+
+.walking-human::before {
+  content: '⬅️🚶🏃‍♂️';
+  font-size: 25px;
+  display: block;
+  text-align: center;
+  line-height: 80px;
+  animation: walkBounce 0.8s ease-in-out infinite alternate;
+  transform: scaleX(-1);
+}
+
+.walking-human::after {
+  content: '⏰';
+  position: absolute;
+  top: -25px;
+  right: -10px;
+  font-size: 20px;
+  animation: timeWarning 2s ease-in-out infinite;
+}
+
+/* Walking animation - 5 minutes (300 seconds) */
+@keyframes walkAcross {
+  0% {
+    left: -100px;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100vw + 100px);
+    opacity: 0;
+  }
+}
+
+/* Bouncing walk animation */
+@keyframes walkBounce {
+  0% {
+    transform: scaleX(-1) translateY(0px) rotate(-2deg);
+  }
+  100% {
+    transform: scaleX(-1) translateY(-5px) rotate(2deg);
+  }
+}
+
+/* Time warning animation */
+@keyframes timeWarning {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+/* Walking human with productivity message */
+.walking-human-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 140px;
+  z-index: 2147483646;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.walking-human-container .walking-human {
+  position: absolute;
+  bottom: 20px;
+  left: -100px;
+  width: 60px;
+  height: 80px;
+  animation: walkAcross 300s linear forwards;
+}
+
+.walking-human-container .productivity-message {
+  position: absolute;
+  bottom: 110px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 0, 0, 0.9);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  animation: messagePulse 3s ease-in-out infinite;
+  white-space: nowrap;
+  min-width: 200px;
+  z-index: 2147483647;
+}
+
+@keyframes messagePulse {
+  0%, 100% {
+    opacity: 0.8;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+
+/* Progress bar showing time wasted */
+.time-wasted-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #ff0000, #ff4444, #ff0000);
+  z-index: 2147483647;
+  animation: timeWasted 300s linear forwards;
+}
+
+@keyframes timeWasted {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .overlay-line,
+  .warning-icon {
+    animation: none;
+  }
+  
+  .dismiss-btn {
+    transition: none;
+  }
+  
+  .walking-human,
+  .walking-human::before,
+  .walking-human::after,
+  .time-wasted-bar {
+    animation: none;
+  }
+}
