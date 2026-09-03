@@ -2,23 +2,46 @@
 chrome.runtime.onInstalled.addListener(() => {
   console.log('Productivity Overlay extension installed');
   
-  // Initialize storage with default settings
-  chrome.storage.sync.set({
+  // Initialize storage with default settings. `unproductiveSites` here is the
+  // starting blocklist the popup lets you edit; rules.js keeps the same list as
+  // an in-code fallback. Only seed values that aren't already set so we don't
+  // clobber a user's edits on extension update.
+  const defaults = {
     enabled: true,
     unproductiveSites: [
       "youtube.com",
-      "tiktok.com", 
+      "youtube-nocookie.com",
+      "youtu.be",
+      "tiktok.com",
       "reddit.com",
       "twitter.com",
+      "x.com",
       "instagram.com",
+      "facebook.com",
       "netflix.com",
-      "twitch.tv"
+      "twitch.tv",
+      "discord.com",
+      "discordapp.com",
+      "9gag.com",
+      "buzzfeed.com",
+      "dailymail.co.uk",
+      "thesun.co.uk",
+      "tmz.com",
+      "entertainment.com"
     ],
     showNotifications: true,
     productivityHours: {
       start: 9,
       end: 17
     }
+  };
+
+  chrome.storage.sync.get(Object.keys(defaults), (existing) => {
+    const toSet = {};
+    for (const [key, value] of Object.entries(defaults)) {
+      if (existing[key] === undefined) toSet[key] = value;
+    }
+    if (Object.keys(toSet).length) chrome.storage.sync.set(toSet);
   });
 });
 
@@ -71,7 +94,7 @@ async function handleWalkingAnimationStarted(request, sender) {
     // Show notification about time being wasted
     chrome.notifications.create({
       type: 'basic',
-      iconUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iOCIgZmlsbD0iI0ZGNjY2NiIvPgo8cGF0aCBkPSJNMjQgMTJMMjQgMjhNMTIgMjBMMzYgMjAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=',
+      iconUrl: chrome.runtime.getURL('icon-48.png'),
       title: '⏰ Time Walking Away',
       message: '5 minutes of productivity are being wasted...',
       priority: 2
@@ -125,7 +148,7 @@ async function handleUnproductiveDetection(request, sender) {
 function showNotification(reason) {
   chrome.notifications.create({
     type: 'basic',
-    iconUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iOCIgZmlsbD0iI0ZGNjY2NiIvPgo8cGF0aCBkPSJNMjQgMTJMMjQgMjhNMTIgMjBMMzYgMjAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=',
+    iconUrl: chrome.runtime.getURL('icon-48.png'),
     title: 'Productivity Alert',
     message: `Unproductive site detected: ${reason}`,
     priority: 1
@@ -230,23 +253,5 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     } catch (e) {
       // Content script might not be loaded yet, ignore
     }
-  }
-});
-
-// Handle extension icon click
-chrome.action.onClicked.addListener(async (tab) => {
-  try {
-    const settings = await chrome.storage.sync.get(['enabled']);
-    const newEnabled = !settings.enabled;
-    
-    await toggleExtension(newEnabled);
-    
-    // Show feedback
-    chrome.action.setTitle({
-      title: `Productivity Overlay: ${newEnabled ? 'Enabled' : 'Disabled'}`
-    });
-    
-  } catch (error) {
-    console.error('Error toggling extension:', error);
   }
 });

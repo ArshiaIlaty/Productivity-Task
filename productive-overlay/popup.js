@@ -5,18 +5,50 @@ document.addEventListener('DOMContentLoaded', async () => {
   const toggleNotifications = document.getElementById('toggleNotifications');
   const refreshStatsBtn = document.getElementById('refreshStats');
   const clearDataBtn = document.getElementById('clearData');
-  
+  const sitesList = document.getElementById('sitesList');
+  const saveSitesBtn = document.getElementById('saveSites');
+
   let currentSettings = {};
-  
+
   // Load initial data
   await loadSettings();
+  await loadSites();
   await loadStats();
-  
+
   // Set up event listeners
   toggleEnabled.addEventListener('click', () => toggleSetting('enabled'));
   toggleNotifications.addEventListener('click', () => toggleSetting('showNotifications'));
   refreshStatsBtn.addEventListener('click', loadStats);
   clearDataBtn.addEventListener('click', clearData);
+  saveSitesBtn.addEventListener('click', saveSites);
+
+  // Load the editable blocklist into the textarea
+  async function loadSites() {
+    try {
+      const { unproductiveSites = [] } = await chrome.storage.sync.get(['unproductiveSites']);
+      sitesList.value = unproductiveSites.join('\n');
+    } catch (error) {
+      console.error('Error loading sites:', error);
+    }
+  }
+
+  // Save the edited blocklist back to storage
+  async function saveSites() {
+    try {
+      const sites = sitesList.value
+        .split('\n')
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+      // De-duplicate while preserving order
+      const unique = [...new Set(sites)];
+      await chrome.storage.sync.set({ unproductiveSites: unique });
+      sitesList.value = unique.join('\n');
+      showSuccess('Blocked sites saved');
+    } catch (error) {
+      console.error('Error saving sites:', error);
+      showError('Failed to save sites');
+    }
+  }
   
   // Load settings from storage
   async function loadSettings() {

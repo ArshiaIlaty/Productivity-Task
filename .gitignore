@@ -126,6 +126,7 @@ productive-overlay/node_modules/
 
 .specstory/
 *.md
+!README.md
 *.autopilot.json
 *.cursorindexingignore
 *github/

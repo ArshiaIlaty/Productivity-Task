@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Productivity Overlay",
-  "version": "1.0",
+  "version": "1.0.0",
   "description": "Warns you with a red line if you're being unproductive",
   "permissions": ["tabs", "scripting", "storage", "notifications"],
   "host_permissions": ["<all_urls>"],
@@ -29,11 +29,5 @@
       "48": "icon-48.png",
       "128": "icon-128.png"
     }
-  },
-  "web_accessible_resources": [
-    {
-      "resources": ["style.css"],
-      "matches": ["<all_urls>"]
-    }
-  ]
+  }
 }

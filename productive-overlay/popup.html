@@ -188,6 +188,30 @@
       margin: 10px 0;
       font-size: 13px;
     }
+
+    .sites-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sites-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 90px;
+      resize: vertical;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      color: white;
+      padding: 10px;
+      font-size: 13px;
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    }
+
+    .sites-textarea::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
   </style>
 </head>
 <body>
@@ -216,7 +240,14 @@
         </div>
       </div>
       
-      <button class="button primary" id="refreshStats">Refresh Stats</button>
+      <div class="sites-group">
+        <label class="control-label" for="sitesList">Blocked sites (one per line)</label>
+        <textarea id="sitesList" class="sites-textarea" spellcheck="false"
+          placeholder="youtube.com&#10;reddit.com"></textarea>
+        <button class="button primary" id="saveSites">Save Sites</button>
+      </div>
+
+      <button class="button" id="refreshStats">Refresh Stats</button>
       <button class="button" id="clearData">Clear Data</button>
     </div>
   </div>

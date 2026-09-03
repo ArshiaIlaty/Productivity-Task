@@ -20,16 +20,16 @@
     "focus",
     "time-management"
   ],
-  "author": "Your Name",
+  "author": "ArshiaIlaty <ilatyarshia@gmail.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/productive-overlay-extension.git"
+    "url": "https://github.com/ArshiaIlaty/Productivity-Task.git"
   },
   "bugs": {
-    "url": "https://github.com/yourusername/productive-overlay-extension/issues"
+    "url": "https://github.com/ArshiaIlaty/Productivity-Task/issues"
   },
-  "homepage": "https://github.com/yourusername/productive-overlay-extension#readme",
+  "homepage": "https://github.com/ArshiaIlaty/Productivity-Task#readme",
   "devDependencies": {
     "rimraf": "^5.0.5"
   },
