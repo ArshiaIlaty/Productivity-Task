@@ -8,8 +8,7 @@
     "clean": "rimraf dist/",
     "zip": "npm run build",
     "dev": "echo 'Extension ready for development. Load the productive-overlay folder in Chrome extensions.'",
-    "test": "echo 'No tests specified yet'",
-    "lint": "echo 'No linting configured yet'"
+    "test": "node test/rules.test.js"
   },
   "keywords": [
     "chrome-extension",

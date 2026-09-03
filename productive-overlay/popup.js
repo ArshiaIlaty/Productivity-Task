@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const clearDataBtn = document.getElementById('clearData');
   const sitesList = document.getElementById('sitesList');
   const saveSitesBtn = document.getElementById('saveSites');
+  const openOptionsBtn = document.getElementById('openOptions');
 
   let currentSettings = {};
 
@@ -21,6 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   refreshStatsBtn.addEventListener('click', loadStats);
   clearDataBtn.addEventListener('click', clearData);
   saveSitesBtn.addEventListener('click', saveSites);
+  openOptionsBtn.addEventListener('click', () => chrome.runtime.openOptionsPage());
 
   // Load the editable blocklist into the textarea
   async function loadSites() {
@@ -166,6 +168,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (confirm('Are you sure you want to clear all productivity data? This cannot be undone.')) {
       try {
         await chrome.storage.local.clear();
+        await chrome.runtime.sendMessage({ type: 'REFRESH_BADGE' });
         await loadStats();
         showSuccess('Data cleared successfully');
       } catch (error) {

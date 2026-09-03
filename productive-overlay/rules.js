@@ -47,16 +47,24 @@ const DEFAULT_PRODUCTIVITY_HOURS = { start: 9, end: 17 };
 // Domains that are only flagged *outside* productivity hours. Keep these OUT of
 // the always-block list above, otherwise the time window can never change the
 // outcome.
-const TIME_SENSITIVE_SITES = ["hulu.com", "primevideo.com", "disneyplus.com"];
+const DEFAULT_TIME_SENSITIVE_SITES = ["hulu.com", "primevideo.com", "disneyplus.com"];
 
 // --- Live config, refreshed from storage -------------------------------------
 
 let unproductiveSites = DEFAULT_UNPRODUCTIVE_SITES.slice();
 let productivityHours = { ...DEFAULT_PRODUCTIVITY_HOURS };
+let timeSensitiveSites = DEFAULT_TIME_SENSITIVE_SITES.slice();
+
+function normalizeSites(list) {
+  return list.map(s => String(s).trim().toLowerCase()).filter(Boolean);
+}
 
 function applyConfig(config = {}) {
-  if (Array.isArray(config.unproductiveSites) && config.unproductiveSites.length) {
-    unproductiveSites = config.unproductiveSites.map(s => String(s).trim().toLowerCase()).filter(Boolean);
+  if (Array.isArray(config.unproductiveSites)) {
+    unproductiveSites = normalizeSites(config.unproductiveSites);
+  }
+  if (Array.isArray(config.timeSensitiveSites)) {
+    timeSensitiveSites = normalizeSites(config.timeSensitiveSites);
   }
   if (config.productivityHours && typeof config.productivityHours.start === "number") {
     productivityHours = config.productivityHours;
@@ -65,13 +73,14 @@ function applyConfig(config = {}) {
 
 // Load config from chrome.storage (if available) and keep it in sync.
 if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.sync) {
-  chrome.storage.sync.get(["unproductiveSites", "productivityHours"], (config) => {
+  chrome.storage.sync.get(["unproductiveSites", "productivityHours", "timeSensitiveSites"], (config) => {
     if (!chrome.runtime.lastError) applyConfig(config);
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "sync") return;
     const next = {};
     if (changes.unproductiveSites) next.unproductiveSites = changes.unproductiveSites.newValue;
+    if (changes.timeSensitiveSites) next.timeSensitiveSites = changes.timeSensitiveSites.newValue;
     if (changes.productivityHours) next.productivityHours = changes.productivityHours.newValue;
     applyConfig(next);
   });
@@ -99,7 +108,7 @@ function isUnproductive(url) {
     // Time-based rule: only for time-sensitive sites, outside productivity hours.
     const currentHour = new Date().getHours();
     const outsideHours = currentHour < productivityHours.start || currentHour >= productivityHours.end;
-    const isTimeSensitive = TIME_SENSITIVE_SITES.some(h => hostname === h || hostname.endsWith("." + h));
+    const isTimeSensitive = timeSensitiveSites.some(h => hostname === h || hostname.endsWith("." + h));
     if (isTimeSensitive && outsideHours) return true;
 
     return false;
@@ -123,7 +132,7 @@ function getUnproductiveReason(url) {
     });
     if (hit) return hit.label;
 
-    const isTimeSensitive = TIME_SENSITIVE_SITES.some(h => hostname === h || hostname.endsWith("." + h));
+    const isTimeSensitive = timeSensitiveSites.some(h => hostname === h || hostname.endsWith("." + h));
     if (isTimeSensitive) return "Outside productivity hours";
 
     return "Unknown unproductive content";
@@ -134,7 +143,20 @@ function getUnproductiveReason(url) {
 
 // Export functions for use in content script (browser) or tests (Node).
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { isUnproductive, getUnproductiveReason, DEFAULT_UNPRODUCTIVE_SITES };
+  module.exports = {
+    isUnproductive,
+    getUnproductiveReason,
+    applyConfig, // lets tests inject a known config
+    DEFAULT_UNPRODUCTIVE_SITES,
+    DEFAULT_PRODUCTIVITY_HOURS,
+    DEFAULT_TIME_SENSITIVE_SITES
+  };
 } else {
-  window.ProductivityRules = { isUnproductive, getUnproductiveReason };
+  window.ProductivityRules = {
+    isUnproductive,
+    getUnproductiveReason,
+    DEFAULT_UNPRODUCTIVE_SITES,
+    DEFAULT_PRODUCTIVITY_HOURS,
+    DEFAULT_TIME_SENSITIVE_SITES
+  };
 }

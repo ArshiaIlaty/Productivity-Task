@@ -33,7 +33,12 @@ chrome.runtime.onInstalled.addListener(() => {
     productivityHours: {
       start: 9,
       end: 17
-    }
+    },
+    timeSensitiveSites: [
+      "hulu.com",
+      "primevideo.com",
+      "disneyplus.com"
+    ]
   };
 
   chrome.storage.sync.get(Object.keys(defaults), (existing) => {
@@ -43,7 +48,12 @@ chrome.runtime.onInstalled.addListener(() => {
     }
     if (Object.keys(toSet).length) chrome.storage.sync.set(toSet);
   });
+
+  refreshBadge();
 });
+
+// Reset the badge to today's count when the browser (re)starts
+chrome.runtime.onStartup.addListener(refreshBadge);
 
 // Handle messages from content scripts and popup
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -66,6 +76,10 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       
     case 'TOGGLE_EXTENSION':
       toggleExtension(request.enabled).then(sendResponse);
+      return true;
+
+    case 'REFRESH_BADGE':
+      refreshBadge().then(() => sendResponse({ success: true }));
       return true;
   }
 });
@@ -130,17 +144,40 @@ async function handleUnproductiveDetection(request, sender) {
     }
     
     await chrome.storage.local.set({ detections });
-    
+
     // Show notification if enabled
     if (settings.showNotifications) {
       showNotification(request.reason);
     }
-    
-    // Update badge
-    updateBadge(detections.length);
-    
+
+    // Update badge with today's count
+    updateBadge(countToday(detections));
+
   } catch (error) {
     console.error('Error handling unproductive detection:', error);
+  }
+}
+
+// Timestamp for the start of the current local day
+function startOfToday() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+// Count detections that happened today
+function countToday(detections) {
+  const start = startOfToday();
+  return detections.filter(d => d.timestamp >= start).length;
+}
+
+// Recompute the badge from stored detections (used on startup / install)
+async function refreshBadge() {
+  try {
+    const { detections = [] } = await chrome.storage.local.get(['detections']);
+    updateBadge(countToday(detections));
+  } catch (error) {
+    console.error('Error refreshing badge:', error);
   }
 }
 

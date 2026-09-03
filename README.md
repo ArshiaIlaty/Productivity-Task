@@ -14,6 +14,9 @@ clock is running. All activity is tracked locally so you can review your habits 
 - 🚶 **"Time walking away" animation** with a 5-minute progress bar to visualize wasted time.
 - 🔔 **Desktop notifications** when a flagged site is opened (toggleable).
 - 📊 **Stats popup** — detections over the last 7 days, your top time-sink domains, and last-seen time.
+- 🔢 **Per-day badge** — the toolbar badge shows how many flagged sites you've hit *today*, and resets each day.
+- ⚙️ **Options page** — edit the blocklist, time-sensitive sites, productivity hours, and toggles from a
+  full settings page; changes apply to open tabs immediately.
 - 🧭 **SPA-aware** — re-checks the URL on `pushState`/`replaceState`/`popstate` and on a 1s poll,
   so single-page apps (YouTube, Reddit, etc.) are caught on in-app navigation.
 - ♿ **Accessible styling** — respects `prefers-reduced-motion`, `prefers-color-scheme`, and
@@ -27,9 +30,14 @@ manifest.json ── declares MV3 service worker + content scripts + popup
 ├── rules.js       (content script)  classifies the current URL as productive / unproductive
 ├── content.js     (content script)  builds & shows the overlay + walking animation, watches URL changes
 ├── background.js  (service worker)  stores detections/stats, fires notifications, updates the badge
-├── popup.html/js  (action popup)    toggles + 7-day stats dashboard
+├── popup.html/js  (action popup)    toggles, quick blocklist edit + 7-day stats
+├── options.html/js(options page)    full settings: blocklist, hours, time-sensitive sites
 └── style.css      (content style)   overlay, banner, and walking-human animations
 ```
+
+Settings (blocklist, time-sensitive sites, productivity hours, toggles) live in `chrome.storage.sync`;
+`rules.js` reads them and re-reads on change, so edits in the popup or options page take effect on
+open tabs without a reload. `test/rules.test.js` holds the unit tests for the classifier.
 
 Detection lives in `rules.js` via two mechanisms:
 
@@ -57,6 +65,15 @@ Open `https://www.youtube.com` — you should see the red line, the warning bann
 walking figure. From the page console you can also run `testProductivityOverlay()`,
 `testWalkingHuman()`, or `testProductivityRules()` to trigger things manually.
 
+## Tests
+
+The URL classifier has a dependency-free test suite (Node's built-in `assert`, no framework):
+
+```bash
+cd productive-overlay
+npm test
+```
+
 ## Build a distributable zip
 
 ```bash
@@ -68,9 +85,11 @@ Requires the system `zip` command on your PATH.
 
 ## Configuration
 
-- **Toggle the extension / notifications** from the popup.
-- The starting domain list lives in `productive-overlay/rules.js` (`unproductiveSites`) and the URL
-  patterns in `unproductivePatterns`. Edit those and reload the extension to customize.
+- **Popup** — toggle the extension/notifications and quickly edit the blocked-sites list.
+- **Options page** (popup → "All Settings…", or the extension's Options entry) — edit the full
+  blocklist, time-sensitive sites, productivity-hours window, and toggles, plus reset to defaults.
+- The in-code default lists live in `productive-overlay/rules.js` (`DEFAULT_UNPRODUCTIVE_SITES`,
+  `DEFAULT_TIME_SENSITIVE_SITES`) and the URL patterns in `UNPRODUCTIVE_PATTERNS`.
 
 ## Privacy
 
@@ -88,32 +107,12 @@ permission is only used to check the current tab's URL against the rules and inj
 | `notifications` | Desktop alerts on flagged sites |
 | `<all_urls>` (host) | Run the checker/overlay on any site you visit |
 
-## Known limitations
+## Ideas for later
 
-See [Suggested improvements](#suggested-improvements) below — notably the popup settings don't yet
-feed back into `rules.js`, and some URL patterns are broad enough to cause false positives.
-
-## Suggested improvements
-
-- **Wire settings into detection.** `background.js` seeds `unproductiveSites`/`productivityHours`
-  into storage, but `rules.js` uses its own hard-coded lists and never reads storage — so editing
-  the list from settings has no effect. Have `rules.js` load the list from `chrome.storage`.
-- **Tighten URL patterns.** Regexes like `/\/p\//`, `/\/r\//`, `/\/tv\//`, `/\/live\//`,
-  `/\/status\//` are matched against *every* site and will false-positive on unrelated pages
-  (e.g. any URL containing `/p/`). Scope patterns to their domains.
-- **Dead time-based rule.** The `productivityHours` check only targets `youtube/netflix/twitch`,
-  which are already always-flagged by the domain list, so it never actually changes the outcome.
-- **`chrome.action.onClicked` never fires.** Because `default_popup` is set in the manifest, the
-  toolbar click opens the popup and the `onClicked` toggle handler in `background.js` is dead code.
-- **Notification icon.** `chrome.notifications` is unreliable with SVG `data:` URIs; use one of the
-  bundled PNG icons for `iconUrl` instead.
-- **Drop unused `web_accessible_resources`.** `style.css` is already injected via `content_scripts`,
-  so it doesn't need to be web-accessible.
-- **Fill in `package.json` metadata** — `author` and `repository` still say "Your Name" /
-  "yourusername".
-- **Consider Manifest v-sync** — `manifest.json` says `1.0`, `package.json` says `1.0.0`.
-- **Nice-to-haves:** an allow-list (never flag work domains), per-day badge counts, a real
-  options page, and basic tests/linting (both npm scripts are currently placeholders).
+- **Allow-list** — an explicit "never flag these" list that overrides the blocklist for work domains.
+- **Richer stats** — a daily/weekly chart of detections rather than just counts.
+- **Linting** — add ESLint (the `lint` npm script was removed; there's currently no linter configured).
+- **Configurable walking-timer duration** — the "time walking away" animation is hard-coded to 5 minutes.
 
 ## License
 

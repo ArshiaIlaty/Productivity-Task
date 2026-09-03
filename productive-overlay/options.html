@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productivity Overlay — Options</title>
+  <style>
+    :root {
+      --accent: #4CAF50;
+      --danger: #f44336;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+    }
+
+    header p {
+      margin: 0 0 24px;
+      opacity: 0.8;
+      font-size: 14px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .card .hint {
+      margin: 0 0 14px;
+      font-size: 13px;
+      opacity: 0.75;
+    }
+
+    label { font-size: 14px; font-weight: 500; display: block; margin-bottom: 6px; }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      color: white;
+      padding: 10px;
+      font-size: 13px;
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    }
+
+    textarea::placeholder { color: rgba(255, 255, 255, 0.5); }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+
+    .row + .row { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+
+    input[type="number"] {
+      width: 80px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      color: white;
+      padding: 6px 8px;
+      font-size: 14px;
+    }
+
+    input[type="checkbox"] { width: 18px; height: 18px; }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .button {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s ease;
+    }
+
+    .button:hover { background: rgba(255, 255, 255, 0.3); }
+    .button.primary { background: var(--accent); border-color: var(--accent); }
+    .button.primary:hover { background: #45a049; }
+    .button.danger { background: transparent; border-color: rgba(255,255,255,0.4); }
+    .button.danger:hover { background: rgba(244, 67, 54, 0.25); }
+
+    .status {
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .status.show { opacity: 1; }
+    .status.ok { color: #b9f6ca; }
+    .status.err { color: #ff8a80; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🚨 Productivity Overlay</h1>
+      <p>Settings — changes apply immediately after saving.</p>
+    </header>
+
+    <div class="card">
+      <h2>General</h2>
+      <p class="hint">Turn the overlay and desktop notifications on or off.</p>
+      <div class="row">
+        <label for="enabled" style="margin:0;">Extension enabled</label>
+        <input type="checkbox" id="enabled">
+      </div>
+      <div class="row">
+        <label for="showNotifications" style="margin:0;">Show notifications</label>
+        <input type="checkbox" id="showNotifications">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Blocked sites</h2>
+      <p class="hint">Always flagged as unproductive. One domain per line (e.g. <code>youtube.com</code>). Subdomains are matched automatically.</p>
+      <textarea id="unproductiveSites" spellcheck="false" placeholder="youtube.com&#10;reddit.com"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Time-sensitive sites</h2>
+      <p class="hint">Only flagged <em>outside</em> your productivity hours. One domain per line.</p>
+      <textarea id="timeSensitiveSites" spellcheck="false" placeholder="hulu.com&#10;disneyplus.com"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Productivity hours</h2>
+      <p class="hint">Time-sensitive sites are allowed within this window (24-hour clock).</p>
+      <div class="row">
+        <label for="hoursStart" style="margin:0;">Start hour</label>
+        <input type="number" id="hoursStart" min="0" max="23">
+      </div>
+      <div class="row">
+        <label for="hoursEnd" style="margin:0;">End hour</label>
+        <input type="number" id="hoursEnd" min="0" max="24">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="button primary" id="save">Save settings</button>
+      <button class="button danger" id="reset">Reset to defaults</button>
+      <span class="status" id="status"></span>
+    </div>
+  </div>
+
+  <script src="rules.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
